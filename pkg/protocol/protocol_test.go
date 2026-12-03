@@ -43,3 +43,32 @@ func TestEncodingWithHugePayload(t *testing.T) {
 	err := Encode(&b, msg)
 	assert.Equal(t, ErrPayloadTooLarge, err)
 }
+
+func TestDecode(t *testing.T) {
+	var b bytes.Buffer
+	msg := &Message{
+		Type:    Ping,
+		Version: Version,
+		Payload: nil,
+	}
+	err := Encode(&b, msg)
+	assert.NoError(t, err)
+	resp, err := Decode(&b)
+	assert.NoError(t, err)
+	assert.Equal(t, Ping, resp.Type)
+}
+
+func TestDecodeWithPayload(t *testing.T) {
+	var b bytes.Buffer
+	msg := &Message{
+		Type:    Ping,
+		Version: Version,
+		Payload: []byte("testing"),
+	}
+
+	err := Encode(&b, msg)
+	resp, err := Decode(&b)
+	assert.NoError(t, err)
+	assert.Equal(t, Ping, resp.Type)
+	assert.Equal(t, "testing", string(msg.Payload))
+}
