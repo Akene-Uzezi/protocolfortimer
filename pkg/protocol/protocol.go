@@ -24,6 +24,7 @@ const (
 	Pong
 	Time
 	AckTime
+	Unknown
 )
 
 var (
