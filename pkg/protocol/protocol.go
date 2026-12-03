@@ -6,5 +6,16 @@ const (
 	m2         = 0x46
 	m3         = 0x54
 	m4         = 0x2A
-	headerSize = 9
+	headerSize = 10
+	maxPayload = 1 << 20
+	Version    = 1
+)
+
+type MsgType uint8
+
+const (
+	Ping MsgType = iota + 1
+	Pong
+	Time
+	AckTime
 )
