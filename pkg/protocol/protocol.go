@@ -1,7 +1,5 @@
 // Package protocol for protocol fortimer
-package main
-
-import "fmt"
+package protocol
 
 const (
 	m1         = 0x50
@@ -10,10 +8,3 @@ const (
 	m4         = 0x2A
 	headerSize = 9
 )
-
-func main() {
-	fmt.Println(string(m1))
-	fmt.Println(string(m2))
-	fmt.Println(string(m3))
-	fmt.Println(string(m4))
-}
