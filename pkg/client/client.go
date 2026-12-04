@@ -37,5 +37,14 @@ func (c *Client) Close() error {
 }
 
 func (c *Client) Send(msg *protocol.Message) (*protocol.Message, error) {
-	return nil, nil
+	_ = c.conn.SetWriteDeadline(time.Now().Add(c.timeout))
+	err := protocol.Encode(c.conn, msg)
+	if err != nil {
+		return nil, fmt.Errorf("encode error: %v", err)
+	}
+	resp, err := protocol.Decode(c.conn)
+	if err != nil {
+		return nil, fmt.Errorf("decode error: %v", err)
+	}
+	return resp, nil
 }
