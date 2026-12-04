@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net"
 	"time"
+
+	"github.com/Akene-Uzezi/protocolfortimer/pkg/protocol"
 )
 
 type Client struct {
@@ -32,4 +34,8 @@ func Dial(ctx context.Context, timeout time.Duration, addr string) (*Client, err
 
 func (c *Client) Close() error {
 	return c.conn.Close()
+}
+
+func (c *Client) Send(msg *protocol.Message) (*protocol.Message, error) {
+	return nil, nil
 }
