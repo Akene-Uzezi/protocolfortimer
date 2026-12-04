@@ -29,3 +29,7 @@ func Dial(ctx context.Context, timeout time.Duration, addr string) (*Client, err
 	}
 	return &Client{conn, timeout}, nil
 }
+
+func (c *Client) Close() error {
+	return c.conn.Close()
+}
