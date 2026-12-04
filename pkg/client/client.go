@@ -2,6 +2,8 @@
 package client
 
 import (
+	"context"
+	"fmt"
 	"net"
 	"time"
 )
@@ -19,4 +21,11 @@ func New(c net.Conn, timeout time.Duration) *Client {
 	}
 }
 
-func Dial() (*Client, error) {}
+func Dial(ctx context.Context, timeout time.Duration, addr string) (*Client, error) {
+	var d net.Dialer
+	conn, err := d.DialContext(ctx, "tcp", addr)
+	if err != nil {
+		return nil, fmt.Errorf("dial error: %v", err)
+	}
+	return &Client{conn, timeout}, nil
+}
