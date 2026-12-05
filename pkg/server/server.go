@@ -5,10 +5,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net"
+	"os"
 	"sync"
 	"time"
+
+	"github.com/Akene-Uzezi/protocolfortimer/pkg/protocol"
 )
 
 type Server struct {
@@ -50,9 +54,31 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			handleConn(ctx, conn)
+			s.handleConn(ctx, conn)
 		}()
 	}
 }
 
-func handleConn(ctx context.Context, c net.Conn)
+func (s *Server) handleConn(ctx context.Context, c net.Conn) {
+	defer c.Close()
+	stop := context.AfterFunc(ctx, func() { _ = c.SetDeadline(time.Now()) })
+	defer stop()
+	for {
+		_ = c.SetReadDeadline(time.Now().Add(s.readTimeout))
+		if ctx.Err() != nil {
+			return
+		}
+		msg, err := protocol.Decode(c)
+		if err != nil {
+			switch {
+			case ctx.Err() != nil:
+			case errors.Is(err, io.EOF):
+			case errors.Is(err, os.ErrDeadlineExceeded):
+				log.Printf(":%v deadline exceeded", err)
+			default:
+				log.Printf("decode error: %v", err)
+			}
+			return
+		}
+	}
+}
