@@ -19,10 +19,11 @@ type Server struct {
 	addr         string
 	writeTimeout time.Duration
 	readTimeout  time.Duration
+	payload      string
 }
 
 func New(addr string, writeTimeout, readTimeout time.Duration) *Server {
-	return &Server{addr, writeTimeout, readTimeout}
+	return &Server{addr, writeTimeout, readTimeout, ""}
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
@@ -77,6 +78,35 @@ func (s *Server) handleConn(ctx context.Context, c net.Conn) {
 				log.Printf(":%v deadline exceeded", err)
 			default:
 				log.Printf("decode error: %v", err)
+			}
+			return
+		}
+		var resp *protocol.Message
+		switch msg.Type {
+		case protocol.Ping:
+			resp = &protocol.Message{
+				Type:    protocol.Pong,
+				Version: protocol.Version,
+				Payload: nil,
+			}
+		case protocol.Time:
+			resp = &protocol.Message{
+				Type:    protocol.AckTime,
+				Version: protocol.Version,
+				Payload: []byte(s.payload),
+			}
+		default:
+			resp = &protocol.Message{
+				Type:    protocol.Unknown,
+				Version: protocol.Version,
+				Payload: []byte("unknown command"),
+			}
+		}
+		_ = c.SetWriteDeadline(time.Now().Add(s.writeTimeout))
+		err = protocol.Encode(c, resp)
+		if err != nil {
+			if ctx.Err() == nil {
+				log.Printf("encode error: %v", err)
 			}
 			return
 		}
