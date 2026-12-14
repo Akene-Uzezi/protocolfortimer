@@ -75,7 +75,7 @@ func (s *Server) handleConn(ctx context.Context, c net.Conn) {
 			case ctx.Err() != nil:
 			case errors.Is(err, io.EOF):
 			case errors.Is(err, os.ErrDeadlineExceeded):
-				log.Printf(":%v deadline exceeded", err)
+				log.Printf("%v: deadline exceeded", c.RemoteAddr())
 			default:
 				log.Printf("decode error: %v", err)
 			}
