@@ -42,6 +42,7 @@ func (c *Client) Send(msg *protocol.Message) (*protocol.Message, error) {
 	if err != nil {
 		return nil, fmt.Errorf("encode error: %v", err)
 	}
+	_ = c.conn.SetReadDeadline(time.Now().Add(c.timeout))
 	resp, err := protocol.Decode(c.conn)
 	if err != nil {
 		return nil, fmt.Errorf("decode error: %v", err)
